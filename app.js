@@ -77,6 +77,18 @@ app.get("/index", (req, res) => {
 app.get("/qualitycertificae", (req, res) => {
   res.sendFile(path.join(__dirname, "views", "qualitycertificae.html"));
 });
+app.get("/prices", (req, res) => {
+  res.sendFile(path.join(__dirname, "views", "prices.html"));
+});
+app.get("/crop", (req, res) => {
+  res.sendFile(path.join(__dirname, "views", "crop.html"));
+});
+app.get("/price", (req, res) => {
+  res.sendFile(path.join(__dirname, "views", "price.html"));
+});
+app.get("/weather", (req, res) => {
+  res.sendFile(path.join(__dirname, "views", "weather.html"));
+});
 // ===== Weather API (Open-Meteo Proxy) =====
 app.get("/api/weather", async (req, res) => {
   try {
