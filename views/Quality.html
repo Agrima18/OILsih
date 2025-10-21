@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quality Traceability Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .header-traceability {
+            background-color: #e6f7ff; /* Light blue background */
+            padding: 30px 0;
+            border-bottom: 3px solid #007bff;
+        }
+        .trace-event {
+            border-left: 3px solid #28a745;
+            padding-left: 20px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        .trace-event::before {
+            content: "•";
+            position: absolute;
+            left: -10px;
+            top: 0;
+            font-size: 20px;
+            color: #28a745;
+        }
+        .search-area {
+            background-color: #f8f9fa;
+            border-radius: 0.5rem;
+            padding: 20px;
+        }
+        .blockchain-id {
+            font-family: monospace;
+            background-color: #eee;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container-fluid header-traceability">
+        <div class="container">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                  <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                  <li class="breadcrumb-item active" aria-current="page">Quality Traceability</li>
+                </ol>
+            </nav>
+            <h1 class="display-5">Product Quality and Traceability</h1>
+            <p class="lead text-muted">End-to-end transparency using Blockchain technology for immutable quality records.</p>
+
+            <div class="search-area mt-4">
+                <div class="row">
+                    <div class="col-md-9">
+                        <input type="text" class="form-control form-control-lg" placeholder="Enter Product Batch ID or Blockchain Hash">
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-primary btn-lg w-100">Trace Product</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container my-5">
+        
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Trace History for Batch: <span class="text-primary">SOY-B-4589-2025</span></h2>
+            <span class="text-success fs-5">Status: <strong class="badge bg-success">Verified Chain</strong></span>
+        </div>
+
+        <div class="card p-4 mb-5 shadow-sm">
+            <div class="row">
+                <div class="col-md-4">
+                    <p class="mb-1 text-muted">Product Name</p>
+                    <h4 class="mb-3">Refined Soybean Oil (1L Pack)</h4>
+                </div>
+                <div class="col-md-4">
+                    <p class="mb-1 text-muted">Source Farm Region</p>
+                    <h4 class="mb-3">Malwa Plateau, MP, India</h4>
+                </div>
+                <div class="col-md-4">
+                    <p class="mb-1 text-muted">Blockchain ID (Hash)</p>
+                    <p class="blockchain-id mb-0">0x4a1b9f7c...6d2e8b0a</p>
+                </div>
+            </div>
+        </div>
+
+        <h3 class="mb-4">Timeline of Events</h3>
+
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="trace-event">
+                    <p class="text-muted small mb-1">October 15, 2025</p>
+                    <h5>Final Quality Certification 📦</h5>
+                    <p>Product approved for retail sale. Traceability QR code linked to the final product packaging.</p>
+                    <p class="mb-0 small"><strong>Certificate:</strong> ISO 22000 | **Retailer:** MegaMart Central</p>
+                </div>
+
+                <div class="trace-event">
+                    <p class="text-muted small mb-1">September 28, 2025</p>
+                    <h5>Oil Extraction and Refining 🏭</h5>
+                    <p>Processing complete. Quality test results recorded on the blockchain:</p>
+                    <ul>
+                        <li>**Free Fatty Acid:** 0.15% (Meets Grade A)</li>
+                        <li>**Peroxide Value:** 1.2 mEq/kg (Meets Grade A)</li>
+                    </ul>
+                    <p class="mb-0 small"><strong>Processor Facility:</strong> OilChain Processing Unit 3</p>
+                </div>
+
+                <div class="trace-event">
+                    <p class="text-muted small mb-1">September 10, 2025</p>
+                    <h5>Raw Material Storage and Quality Audit 🔎</h5>
+                    <p>Soybean batch received at the warehouse. Initial moisture and pest checks confirmed compliance.</p>
+                    <p class="mb-0 small"><strong>Warehouse Location:</strong> Indore Silo B | **Storage Condition:** 15°C, 55% RH</p>
+                </div>
+
+                <div class="trace-event">
+                    <p class="text-muted small mb-1">September 5, 2025</p>
+                    <h5>Aggregation and Grading by FPO 🤝</h5>
+                    <p>Oilseed collected from 15 member farmers. Graded as 'Premium Quality' based on physical parameters.</p>
+                    <p class="mb-0 small"><strong>FPO ID:</strong> MP-AGRI-007</p>
+                </div>
+
+                <div class="trace-event">
+                    <p class="text-muted small mb-1">August 25, 2025</p>
+                    <h5>Harvest and Origin Block Created 🌾</h5>
+                    <p>Soybean crop harvested from a certified plot. Geo-tagging and initial yield data logged.</p>
+                    <p class="mb-0 small"><strong>Farmer ID:</strong> F-9876 | **Plot Coordinates:** 22.7196° N, 75.8577° E</p>
+                </div>
+
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="card bg-light p-4 sticky-top">
+                    <h4 class="text-secondary mb-3">Overall Quality Score</h4>
+                    <div class="text-center mb-4">
+                        <span class="display-3 text-success">98%</span>
+                        <p class="text-success">Excellent Compliance</p>
+                    </div>
+
+                    <h5 class="mb-3">Downloadable Documents</h5>
+                    <div class="list-group">
+                        <a href="#" class="list-group-item list-group-item-action">Farm Certification Report <i class="bi bi-download float-end"></i></a>
+                        <a href="#" class="list-group-item list-group-item-action">Processing Lab Report <i class="bi bi-download float-end"></i></a>
+                        <a href="#" class="list-group-item list-group-item-action">Final Quality Certificate <i class="bi bi-download float-end"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer class="container-fluid text-center py-3 bg-dark text-white-50 mt-5">
+        <p class="mb-0">© 2025 OilChain Platform. Quality Traceability Module.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+</body>
+</html>
