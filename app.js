@@ -89,6 +89,9 @@ app.get("/price", (req, res) => {
 app.get("/weather", (req, res) => {
   res.sendFile(path.join(__dirname, "views", "weather.html"));
 });
+app.get("/retension", (req, res) => {
+  res.sendFile(path.join(__dirname, "views", "retension.html"));
+});
 // ===== Weather API (Open-Meteo Proxy) =====
 app.get("/api/weather", async (req, res) => {
   try {

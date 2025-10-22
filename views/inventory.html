@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OilSeed Inventory Management</title>
+    <title>OilSeed Inventory Management (OilChain Processor)</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
         .header-inventory {
             background-color: #f0fff0; /* Light green background */
@@ -20,6 +21,10 @@
             font-size: 1.5rem;
             color: #28a745; /* Green text for emphasis */
         }
+        /* Adjusted for the new alert card */
+        .alert-card {
+            border-left: 5px solid #ffc107; /* Orange/Yellow indicator for procurement alert */
+        }
         .low-stock {
             border-left: 5px solid #dc3545; /* Red indicator for low stock */
         }
@@ -30,33 +35,36 @@
             max-height: 500px;
             overflow-y: auto;
         }
+        .filter-control {
+            font-size: 0.9rem;
+        }
     </style>
 </head>
-<body>
+<body onload="renderInventoryTable()">
 
     <div class="container-fluid header-inventory">
         <div class="container">
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
-                  <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
-                  <li class="breadcrumb-item active" aria-current="page">Inventory Management</li>
+                    <li class="breadcrumb-item"><a href="#"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Inventory Management</li>
                 </ol>
             </nav>
-            <h1 class="display-5">Oilseed and Oil Inventory Overview</h1>
+            <h1 class="display-5"><i class="fas fa-warehouse me-2"></i> Oilseed and Oil Inventory Overview</h1>
             <p class="lead text-muted">Real-time stock levels, demand matching, and quality tracking for processors.</p>
         </div>
     </div>
 
     <div class="container my-5">
         <h2 class="mb-4">Quick Stock Summary</h2>
-        <div class="row g-4">
+        <div class="row g-4" id="summary-cards">
             
             <div class="col-lg-3 col-md-6">
-                <div class="card stock-card p-3 text-center optimal-stock">
+                <div class="card stock-card p-3 text-center optimal-stock" id="raw-stock-card">
                     <div class="card-body">
                         <p class="text-uppercase text-muted mb-1">Total Raw Oilseed Stock</p>
-                        <h3 class="card-title display-6">15,450 MT</h3>
-                        <p class="card-text text-success">Optimal Level</p>
+                        <h3 class="card-title display-6" id="total-raw-stock">0 MT</h3>
+                        <p class="card-text text-success" id="raw-stock-status">Calculating...</p>
                     </div>
                 </div>
             </div>
@@ -75,18 +83,18 @@
                 <div class="card stock-card p-3 text-center low-stock">
                     <div class="card-body">
                         <p class="text-uppercase text-muted mb-1">Low Stock Alerts</p>
-                        <h3 class="card-title display-6 text-danger">3 Items</h3>
-                        <p class="card-text text-danger">Requires immediate procurement</p>
+                        <h3 class="card-title display-6 text-danger" id="low-stock-count">0 Items</h3>
+                        <p class="card-text text-danger" id="low-stock-message">Loading alerts...</p>
                     </div>
                 </div>
             </div>
 
             <div class="col-lg-3 col-md-6">
-                <div class="card stock-card p-3 text-center">
+                <div class="card stock-card p-3 text-center alert-card">
                     <div class="card-body">
-                        <p class="text-uppercase text-muted mb-1">Warehouse Capacity</p>
-                        <h3 class="card-title display-6">65%</h3>
-                        <p class="card-text text-secondary">Free Space: 35%</p>
+                        <p class="text-uppercase text-muted mb-1">Replenishment Needs (MT)</p>
+                        <h3 class="card-title display-6 text-warning" id="replenishment-need">0 MT</h3>
+                        <p class="card-text text-warning" id="replenishment-message">Procurement Action Required</p>
                     </div>
                 </div>
             </div>
@@ -97,8 +105,29 @@
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h2>Detailed Stock Register</h2>
             <div>
-                <button class="btn btn-primary me-2">Add New Stock</button>
-                <button class="btn btn-outline-secondary">Export Data</button>
+                <button class="btn btn-primary me-2" onclick="addNewStock()"><i class="fas fa-plus-circle me-1"></i> Add New Stock</button>
+                <button class="btn btn-outline-secondary" onclick="exportData()"><i class="fas fa-download me-1"></i> Export Data</button>
+            </div>
+        </div>
+        
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <label for="categoryFilter" class="form-label filter-control">Filter by Category</label>
+                <select id="categoryFilter" class="form-select" onchange="filterTable()">
+                    <option value="">All Categories</option>
+                    <option value="Raw Material">Raw Material</option>
+                    <option value="Finished Good">Finished Good</option>
+                    <option value="Packaging">Packaging</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="qualityFilter" class="form-label filter-control">Filter by Quality Status</label>
+                <select id="qualityFilter" class="form-select" onchange="filterTable()">
+                    <option value="">All Statuses</option>
+                    <option value="Verified">Verified</option>
+                    <option value="Pending Audit">Pending Audit</option>
+                    <option value="In Transit">In Transit</option>
+                </select>
             </div>
         </div>
 
@@ -118,42 +147,10 @@
                             <th>Action</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <tr>
-                            <td>OS-001</td>
-                            <td>Soybean Seed (Grade A)</td>
-                            <td>Raw Material</td>
-                            <td>8,200</td>
-                            <td>MT</td>
-                            <td>WH-1, Bay 4</td>
-                            <td>1 hour ago</td>
-                            <td><span class="badge bg-success">Verified</span></td>
-                            <td><button class="btn btn-sm btn-info">View Trace</button></td>
-                        </tr>
-                        <tr class="table-danger">
-                            <td>OS-005</td>
-                            <td>Mustard Oil (Refined)</td>
-                            <td>Finished Good</td>
-                            <td>150</td>
-                            <td>KL</td>
-                            <td>FG Warehouse</td>
-                            <td>2 days ago</td>
-                            <td><span class="badge bg-warning text-dark">Pending Audit</span></td>
-                            <td><button class="btn btn-sm btn-danger">Reorder</button></td>
-                        </tr>
-                        <tr>
-                            <td>OS-008</td>
-                            <td>Sunflower Seed</td>
-                            <td>Raw Material</td>
-                            <td>4,500</td>
-                            <td>MT</td>
-                            <td>Silo B</td>
-                            <td>5 hours ago</td>
-                            <td><span class="badge bg-secondary">In Transit</span></td>
-                            <td><button class="btn btn-sm btn-info">View Trace</button></td>
-                        </tr>
+                    <tbody id="inventory-table-body">
                         </tbody>
                 </table>
+                <p id="no-data-message" class="text-center text-muted mt-3" style="display:none;">No inventory records match the current filter.</p>
             </div>
         </div>
     </div>
@@ -163,19 +160,19 @@
         <div class="row g-4">
             <div class="col-md-4">
                 <div class="card h-100 p-3">
-                    <h5>Demand-Driven Replenishment</h5>
-                    <p class="text-muted">Automatically triggers procurement alerts based on AI Demand Forecasting models.</p>
+                    <h5 class="text-primary"><i class="fas fa-chart-line me-1"></i> Demand-Driven Replenishment</h5>
+                    <p class="text-muted">**Active**: Automatically calculates deficit for Raw Materials and highlights procurement needs based on defined thresholds.</p>
                 </div>
             </div>
             <div class="col-md-4">
                 <div class="card h-100 p-3">
-                    <h5>Quality Traceability</h5>
+                    <h5 class="text-success"><i class="fas fa-link me-1"></i> Quality Traceability</h5>
                     <p class="text-muted">Stock linked directly to Blockchain records showing farm source and processing batch history.</p>
                 </div>
             </div>
             <div class="col-md-4">
                 <div class="card h-100 p-3">
-                    <h5>Location Optimization</h5>
+                    <h5 class="text-warning"><i class="fas fa-map-marker-alt me-1"></i> Location Optimization</h5>
                     <p class="text-muted">Recommends optimal storage locations to minimize spoilage and maximize efficiency (Logistics Optimization).</p>
                 </div>
             </div>
@@ -187,5 +184,220 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // --- Core Inventory Data (Simulated Database) ---
+        const inventoryData = [
+            // Note: Soybean is LOW (8200 < 10000) -> Need 1800 MT
+            { id: 'OS-001', name: 'Soybean Seed (Grade A)', category: 'Raw Material', stock: 8200, unit: 'MT', location: 'WH-1, Bay 4', update: '1 hour ago', quality: 'Verified', lowThreshold: 10000 },
+            // Finished Goods are not included in Raw MT calculation, but are checked for Low Stock Alert
+            { id: 'OS-005', name: 'Mustard Oil (Refined)', category: 'Finished Good', stock: 150, unit: 'KL', location: 'FG Warehouse', update: '2 days ago', quality: 'Pending Audit', lowThreshold: 300 },
+            // Sunflower is LOW (4500 < 6000) -> Need 1500 MT
+            { id: 'OS-008', name: 'Sunflower Seed', category: 'Raw Material', stock: 4500, unit: 'MT', location: 'Silo B', update: '5 hours ago', quality: 'In Transit', lowThreshold: 6000 },
+            // Groundnut is LOW (800 < 1000) -> Need 200 MT
+            { id: 'OS-012', name: 'Groundnut Seed (Raw)', category: 'Raw Material', stock: 800, unit: 'MT', location: 'WH-2, Bay 1', update: '3 days ago', quality: 'Verified', lowThreshold: 1000 },
+            { id: 'OS-015', name: 'Palm Oil (Crude)', category: 'Finished Good', stock: 2400, unit: 'KL', location: 'Tank Farm A', update: '1 day ago', quality: 'Verified', lowThreshold: 500 },
+            // Packaging is not included in Raw MT calculation or Replenishment MT calculation
+            { id: 'PC-020', name: '1L PET Bottles', category: 'Packaging', stock: 25000, unit: 'Units', location: 'WH-3, Row C', update: '4 hours ago', quality: 'Verified', lowThreshold: 50000 },
+            // Cottonseed is LOW (500 < 800) -> Need 300 MT
+            { id: 'OS-022', name: 'Cottonseed Seed', category: 'Raw Material', stock: 500, unit: 'MT', location: 'WH-2, Bay 5', update: '1 week ago', quality: 'Pending Audit', lowThreshold: 800 },
+        ];
+
+        // --- Utility Functions ---
+
+        function getQualityBadge(quality) {
+            let className;
+            if (quality === 'Verified') className = 'bg-success';
+            else if (quality === 'Pending Audit') className = 'bg-warning text-dark';
+            else if (quality === 'In Transit') className = 'bg-secondary';
+            else className = 'bg-info';
+            return `<span class="badge ${className}">${quality}</span>`;
+        }
+        
+        function getActionButton(item) {
+            const isLowStock = item.stock < item.lowThreshold;
+            if (isLowStock && item.category !== 'Finished Good') {
+                return `<button class="btn btn-sm btn-danger" onclick="alert('Reorder placed for ${item.name}!')"><i class="fas fa-truck-loading me-1"></i> Reorder</button>`;
+            } else if (item.quality === 'In Transit') {
+                return `<button class="btn btn-sm btn-info" onclick="alert('Viewing Trace for ${item.id}...')"><i class="fas fa-shipping-fast me-1"></i> Track</button>`;
+            } else {
+                return `<button class="btn btn-sm btn-info" onclick="alert('Viewing Trace for ${item.id}...')"><i class="fas fa-eye me-1"></i> View Trace</button>`;
+            }
+        }
+
+        /**
+         * Calculates the total metric tons needed to bring all low-stock RAW MATERIALS up to their lowThreshold.
+         * @param {Array} data - The inventory data array.
+         * @returns {number} The total replenishment needed in MT.
+         */
+        function calculateReplenishmentNeeds(data) {
+            let totalDeficitMT = 0;
+            data.forEach(item => {
+                // Only consider Raw Materials measured in MT
+                if (item.category === 'Raw Material' && item.unit === 'MT') {
+                    if (item.stock < item.lowThreshold) {
+                        const deficit = item.lowThreshold - item.stock;
+                        totalDeficitMT += deficit;
+                    }
+                }
+            });
+            return totalDeficitMT;
+        }
+
+        // --- Main Rendering and Calculation Functions ---
+
+        /**
+         * Calculates summary statistics and updates the quick summary cards.
+         */
+        function updateSummaryCards(data) {
+            let totalRawStock = 0;
+            let lowStockCount = 0;
+            const lowStockItems = [];
+            
+            // 1. Calculate General Summaries
+            data.forEach(item => {
+                if (item.category === 'Raw Material' && item.unit === 'MT') {
+                    totalRawStock += item.stock;
+                }
+                if (item.stock < item.lowThreshold) {
+                    lowStockCount++;
+                    lowStockItems.push(item.name);
+                }
+            });
+            
+            // 2. Calculate the specific Replenishment Need for Demand-Driven Replenishment
+            const totalReplenishmentNeeded = calculateReplenishmentNeeds(data);
+            
+            // 3. Update Raw Stock Card
+            const rawStockCard = document.getElementById('raw-stock-card');
+            const rawStockStatus = document.getElementById('raw-stock-status');
+            
+            document.getElementById('total-raw-stock').textContent = `${totalRawStock.toLocaleString()} MT`;
+            
+            // Revert card class and text to default optimal/low-stock based on total stock
+            rawStockCard.classList.remove('optimal-stock', 'low-stock');
+            if (totalRawStock < 10000) { 
+                rawStockCard.classList.add('low-stock');
+                rawStockStatus.textContent = 'Critically Low Total Stock';
+                rawStockStatus.classList.remove('text-success');
+                rawStockStatus.classList.add('text-danger');
+            } else {
+                rawStockCard.classList.add('optimal-stock');
+                rawStockStatus.textContent = 'Optimal Level';
+                rawStockStatus.classList.remove('text-danger');
+                rawStockStatus.classList.add('text-success');
+            }
+            
+            // 4. Update Low Stock Count Card
+            const lowStockCard = document.getElementById('low-stock-count').closest('.stock-card');
+            document.getElementById('low-stock-count').textContent = `${lowStockCount} Items`;
+            const lowStockMessage = document.getElementById('low-stock-message');
+            
+            lowStockCard.classList.remove('optimal-stock', 'low-stock');
+            document.getElementById('low-stock-count').classList.remove('text-danger', 'text-success');
+
+            if (lowStockCount > 0) {
+                lowStockCard.classList.add('low-stock');
+                document.getElementById('low-stock-count').classList.add('text-danger');
+                lowStockMessage.innerHTML = `<i class="fas fa-exclamation-triangle me-1"></i> ${lowStockItems.slice(0, 2).join(', ')}${lowStockItems.length > 2 ? ' + more' : ''}`;
+            } else {
+                lowStockCard.classList.add('optimal-stock');
+                document.getElementById('low-stock-count').classList.add('text-success');
+                lowStockMessage.textContent = 'All stocks healthy.';
+            }
+
+            // 5. Update Replenishment Needs Card (The Core Feature)
+            const replenishmentText = document.getElementById('replenishment-need');
+            const replenishmentMsg = document.getElementById('replenishment-message');
+            const replenishmentCard = replenishmentText.closest('.stock-card');
+
+            replenishmentCard.classList.remove('alert-card');
+            replenishmentText.classList.remove('text-warning', 'text-success');
+
+            if (totalReplenishmentNeeded > 0) {
+                replenishmentText.textContent = `${totalReplenishmentNeeded.toLocaleString()} MT`;
+                replenishmentMsg.textContent = `Immediate Procurement Target`;
+                replenishmentCard.classList.add('alert-card');
+                replenishmentText.classList.add('text-warning');
+            } else {
+                replenishmentText.textContent = '0 MT';
+                replenishmentMsg.textContent = 'No current deficit';
+                replenishmentCard.classList.add('optimal-stock');
+                replenishmentText.classList.add('text-success');
+            }
+        }
+
+        /**
+         * Renders the inventory table based on the provided data.
+         * @param {Array} data - The inventory data array to render.
+         */
+        function renderTableRows(data) {
+            const tableBody = document.getElementById('inventory-table-body');
+            tableBody.innerHTML = '';
+            
+            if (data.length === 0) {
+                document.getElementById('no-data-message').style.display = 'block';
+                return;
+            } else {
+                document.getElementById('no-data-message').style.display = 'none';
+            }
+
+            data.forEach(item => {
+                const isLowStock = item.stock < item.lowThreshold;
+                const row = tableBody.insertRow();
+                // Highlight the row if it's low stock
+                if (isLowStock) {
+                    row.classList.add('table-danger');
+                }
+                
+                row.innerHTML = `
+                    <td>${item.id}</td>
+                    <td>${item.name}</td>
+                    <td>${item.category}</td>
+                    <td>${item.stock.toLocaleString()}</td>
+                    <td>${item.unit}</td>
+                    <td>${item.location}</td>
+                    <td>${item.update}</td>
+                    <td>${getQualityBadge(item.quality)}</td>
+                    <td>${getActionButton(item)}</td>
+                `;
+            });
+        }
+
+        /**
+         * Main function to render the full inventory and summary on load.
+         */
+        function renderInventoryTable() {
+            renderTableRows(inventoryData);
+            updateSummaryCards(inventoryData);
+        }
+
+        /**
+         * Filters the inventory data based on selected dropdowns and re-renders the table.
+         */
+        function filterTable() {
+            const category = document.getElementById('categoryFilter').value;
+            const quality = document.getElementById('qualityFilter').value;
+            
+            const filteredData = inventoryData.filter(item => {
+                const categoryMatch = !category || item.category === category;
+                const qualityMatch = !quality || item.quality === quality;
+                return categoryMatch && qualityMatch;
+            });
+            
+            renderTableRows(filteredData);
+            // Summary cards should always reflect total stock, so we don't call updateSummaryCards here.
+        }
+        
+        // --- Interactive Button Simulators ---
+        function addNewStock() {
+            alert('Opening form to add new stock batch (e.g., from a recent farmer purchase or processing run).');
+        }
+
+        function exportData() {
+            alert('Inventory data exported successfully! A CSV file has been generated.');
+        }
+
+    </script>
 </body>
 </html>

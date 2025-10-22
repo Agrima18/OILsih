@@ -1,237 +1,335 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AgroQuick — Minimal JS Frontend (Bootstrap)</title>
-  
-  <link
-    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
-    rel="stylesheet"
-  />
-
-  <style>
-    body {
-      background-color: #f8f9fa;
-      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-    }
-    .card {
-      border-radius: 10px;
-    }
-    .small-text {
-      font-size: 0.85rem;
-      color: #6c757d;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OilChain: Farmer's Simple Dashboard (Kisan Suraksha)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body { background-color: #f0f8f0; /* Light Green Background */ font-family: 'Arial', sans-serif; }
+        .header-section {
+            background-color: #28a745; /* Primary Green */
+            color: white;
+            padding: 15px 0;
+            margin-bottom: 20px;
+        }
+        .main-card {
+            border-radius: 1rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            cursor: pointer;
+        }
+        .main-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+        .main-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+        .voice-command-box {
+            background-color: #fff3cd; /* Yellow for prominence */
+            border: 3px solid #ffc107;
+            padding: 20px;
+            border-radius: 1rem;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .voice-command-btn {
+            font-size: 2.5rem;
+            padding: 15px 30px;
+            border-radius: 50px;
+        }
+        .nav-link.active {
+            background-color: #1e7e34 !important; /* Darker Green for active tab */
+            color: white !important;
+        }
+        /* Simplified Alert Styling */
+        .simple-alert-box {
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+        .accepted-offer {
+            background-color: #d4edda !important;
+            border: 2px solid #28a745;
+        }
+    </style>
 </head>
-<body class="p-3">
+<body onload="updateGreeting(); fetchMarketPrice()">
 
-  <div id="agroquick-app" class="container my-4">
-    <div class="card shadow-sm p-4">
-      <div id="app-content"></div>
-    </div>
-  </div>
-
-  <script>
-    // --- State Variables ---
-    let state = {
-      place: "Bargarh, Odisha, India",
-      loc: null,
-      loading: false,
-      weather: null,
-      cropAdvice: null,
-      pestAdvice: null,
-      ndvi: null,
-    };
-
-    const appContainer = document.getElementById("app-content");
-
-    // --- API Functions ---
-    async function geocode(q) {
-      const url = "https://nominatim.openstreetmap.org/search?format=json&q=" + encodeURIComponent(q);
-      const res = await fetch(url);
-      const data = await res.json();
-      if (!data || data.length === 0) return null;
-      return { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon), display: data[0].display_name };
-    }
-
-    async function fetchWeather(lat, lon) {
-      const url =
-        "https://api.open-meteo.com/v1/forecast?latitude=" +
-        lat +
-        "&longitude=" +
-        lon +
-        "&hourly=relativehumidity_2m,temperature_2m&daily=precipitation_sum,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=7";
-      const res = await fetch(url);
-      return res.json();
-    }
-
-    async function fetchNDVISim(lat, lon) {
-      const v = 0.4 + ((Math.abs(lat) % 5) / 50) - ((Math.abs(lon) % 3) / 60);
-      return Math.max(0.1, Math.min(0.85, Number(v.toFixed(2))));
-    }
-
-    function recommendCrop(meanTempC, weeklyRainMm) {
-      const crops = [];
-      if (meanTempC >= 25 && weeklyRainMm >= 50)
-        crops.push({ name: "Rice (Kharif)", reason: "Warm + good rainfall" });
-      if (meanTempC >= 20 && meanTempC < 30 && weeklyRainMm < 50 && weeklyRainMm >= 10)
-        crops.push({ name: "Groundnut", reason: "Moderate rain and warm temperature" });
-      if (meanTempC < 20 && weeklyRainMm < 20)
-        crops.push({ name: "Wheat (Rabi)", reason: "Cooler and drier conditions" });
-      if (crops.length === 0)
-        crops.push({ name: "Maize", reason: "General-purpose adaptable crop" });
-      return crops;
-    }
-
-    function assessPestRisk(meanTemp, meanHumidity, ndviVal) {
-      let score = 0;
-      if (meanHumidity >= 70) score += 2;
-      if (meanTemp >= 25 && meanTemp <= 35) score += 2;
-      if (ndviVal !== null && ndviVal < 0.45) score += 2;
-      if (ndviVal === null) score += 1;
-
-      if (score >= 5)
-        return { level: "High", actions: ["Install pheromone/IoT traps", "Apply Neem bio-pesticide", "Alert extension officer"] };
-      if (score >= 3)
-        return { level: "Medium", actions: ["Increase scouting frequency", "Avoid nighttime irrigation", "Use sticky traps"] };
-      return { level: "Low", actions: ["Regular monitoring", "Maintain soil and irrigation balance"] };
-    }
-
-    // --- Main Logic ---
-    async function run() {
-      setState({ loading: true, cropAdvice: null, pestAdvice: null, loc: null, weather: null, ndvi: null });
-
-      try {
-        const g = await geocode(state.place);
-        if (!g) throw new Error("Location not found");
-        setState({ loc: g });
-
-        const w = await fetchWeather(g.lat, g.lon);
-        setState({ weather: w });
-
-        const daily = w.daily || {};
-        const tempsMax = daily.temperature_2m_max || [];
-        const tempsMin = daily.temperature_2m_min || [];
-        let sum = 0, count = 0;
-
-        const limit = Math.min(tempsMax.length, tempsMin.length, 7);
-        for (let i = 0; i < limit; i++) {
-          sum += tempsMax[i] + tempsMin[i];
-          count += 2;
-        }
-
-        const meanTemp = count ? sum / count : 25;
-        const weeklyRain = (daily.precipitation_sum || []).slice(0, 7).reduce((a, b) => a + b, 0);
-        const ndviVal = await fetchNDVISim(g.lat, g.lon);
-        setState({ ndvi: ndviVal });
-
-        const crops = recommendCrop(meanTemp, weeklyRain);
-        const newCropAdvice = { meanTemp: meanTemp.toFixed(1), weeklyRain: weeklyRain.toFixed(1), crops };
-
-        const humArr = (w.hourly && w.hourly.relativehumidity_2m) || [];
-        let humMean = null;
-        if (humArr.length) {
-          const slice = humArr.slice(0, 24);
-          humMean = Math.round(slice.reduce((a, b) => a + b, 0) / slice.length);
-        }
-
-        const pest = assessPestRisk(meanTemp, humMean || 50, ndviVal);
-        const newPestAdvice = { meanHum: humMean || "N/A", level: pest.level, actions: pest.actions };
-
-        setState({ cropAdvice: newCropAdvice, pestAdvice: newPestAdvice });
-      } catch (e) {
-        console.error(e);
-        alert(e.message || "Failed to fetch data.");
-      } finally {
-        setState({ loading: false });
-      }
-    }
-
-    // --- State Update and Render ---
-    function setState(newState) {
-      state = { ...state, ...newState };
-      render();
-    }
-
-    function render() {
-      const { place, loc, loading, weather, cropAdvice, pestAdvice, ndvi } = state;
-      let html = `
-        <h2 class="fw-bold mb-2">AgroQuick — Minimal JS Frontend</h2>
-        <p class="small-text mb-3">Bootstrap-based simple agri advisory app using open APIs and simulated NDVI.</p>
-
-        <div class="input-group mb-3">
-          <input type="text" id="place-input" value="${place}" class="form-control" placeholder="Enter location" />
-          <button id="run-button" class="btn btn-primary" ${loading ? "disabled" : ""}>
-            ${loading ? "Processing..." : "Run"}
-          </button>
+    <div class="container-fluid header-section">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="h3 mb-0"><i class="fas fa-hand-holding-seedling"></i> OilChain Kisan Suraksha (किसान सुरक्षा)</h1>
+                <p class="mb-0 small" id="user-greeting">नमस्ते! आपका खेत: प्लॉट 42-A (soybean)</p>
+            </div>
+            <div class="dropdown">
+                <button class="btn btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-globe"></i> **भाषा (Bhasha)**
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item fw-bold" href="#" onclick="alert('भाषा बदल गई: हिंदी')">हिंदी (Hindi)</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="alert('Language switched: English')">English</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="alert('भाषा बदल गई: मराठी')">मराठी (Marathi)</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="alert('भाषा बदल गई: तेलुगु')">తెలుగు (Telugu)</a></li>
+                </ul>
+            </div>
         </div>
-      `;
+    </div>
 
-      if (loc) {
-        html += `
-          <div class="alert alert-light border mb-3">
-            <div><strong>Location:</strong> ${loc.display}</div>
-            <div>Lat: ${loc.lat.toFixed(4)}, Lon: ${loc.lon.toFixed(4)}</div>
-          </div>
-        `;
-      }
+    <div class="container my-4">
+        
+        <div class="voice-command-box">
+            <p class="lead mb-2 text-danger"><i class="fas fa-volume-up me-2"></i> **सबसे आसान तरीका: आवाज़ से पूछें (Ask by Voice)**</p>
+            <button class="btn btn-warning voice-command-btn text-dark" onclick="simulateVoiceCommand()">
+                <i class="fas fa-microphone"></i>
+            </button>
+            <p class="mt-3 mb-0 small text-muted" id="voice-response">Example: **"बाज़ार भाव कितना है?"** (What is the market price?)</p>
+            <p class="small mb-0 text-dark mt-2">✨ Or, simply **Missed Call** on **1800-420-AI** for Price Alerts (SMS/IVR).</p>
+        </div>
 
-      if (weather && cropAdvice && pestAdvice) {
-        const cropList = cropAdvice.crops.map(c => `<li><strong>${c.name}</strong> — ${c.reason}</li>`).join('');
-        const pestList = pestAdvice.actions.map(a => `<li>${a}</li>`).join('');
+        <ul class="nav nav-pills nav-fill mb-4" id="farmerTabs" role="tablist">
+            <li class="nav-item" role="presentation"><button class="nav-link active" id="alert-tab" data-bs-toggle="tab" data-bs-target="#alert-pane" type="button" role="tab" aria-controls="alert-pane" aria-selected="true"><i class="fas fa-bell"></i> **महत्वपूर्ण सूचना (Urgent Alerts)**</button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link" id="advisory-tab" data-bs-toggle="tab" data-bs-target="#advisory-pane" type="button" role="tab" aria-controls="advisory-pane" aria-selected="false"><i class="fas fa-tasks"></i> **खेत सलाह (Farm Advisory)**</button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link" id="market-tab" data-bs-toggle="tab" data-bs-target="#market-pane" type="button" role="tab" aria-controls="market-pane" aria-selected="false"><i class="fas fa-rupee-sign"></i> **बाज़ार भाव (Market Price)**</button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link" id="credit-tab" data-bs-toggle="tab" data-bs-target="#credit-pane" type="button" role="tab" aria-controls="credit-pane" aria-selected="false"><i class="fas fa-hand-holding-usd"></i> **कर्ज़/बीमा (Credit/Insurance)**</button></li>
+        </ul>
 
-        html += `
-          <div class="row g-3">
-            <div class="col-md-4">
-              <div class="card p-3">
-                <h6 class="fw-semibold">Weather (7-day)</h6>
-                <div>Mean Temp: ${cropAdvice.meanTemp} °C</div>
-                <div>Rainfall: ${cropAdvice.weeklyRain} mm</div>
-                <p class="small-text mt-2 mb-0">Source: Open-Meteo</p>
-              </div>
+        <div class="tab-content" id="farmerTabsContent">
+            
+            <div class="tab-pane fade show active" id="alert-pane" role="tabpanel" aria-labelledby="alert-tab">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="simple-alert-box bg-danger text-white">
+                            <h5 class="mb-1"><i class="fas fa-exclamation-circle me-2"></i> **कीट चेतावनी (Pest Warning)**</h5>
+                            <p class="mb-0 small">आपके क्षेत्र में **तम्बाकू इल्ली** का ख़तरा ज़्यादा है। **आज ही** पत्तों की जाँच करें और AI ने जो दवाई बताई है, उसका छिड़काव करें।</p>
+                            <button class="btn btn-sm btn-light mt-2" onclick="showSprayMethod()">छिड़काव विधि देखें (View Spray Method)</button>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="simple-alert-box bg-info text-white">
+                            <h5 class="mb-1"><i class="fas fa-cloud-sun-rain me-2"></i> **मौसम सूचना (Weather Alert)**</h5>
+                            <p class="mb-0 small">कल **दोपहर 3 बजे** हल्की से मध्यम बारिश की संभावना है। **बुवाई रोक दें**। खेत में पानी न जमा होने दें।</p>
+                            <button class="btn btn-sm btn-light mt-2" onclick="showForecast()">अगले 7 दिन का मौसम देखें (See 7-Day Forecast)</button>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="col-md-4">
-              <div class="card p-3">
-                <h6 class="fw-semibold">Crop Suggestions</h6>
-                <ul class="mb-0">${cropList}</ul>
-                <p class="small-text mt-2 mb-0">Heuristic rules — replace with ML model for real use</p>
-              </div>
+
+            <div class="tab-pane fade" id="advisory-pane" role="tabpanel" aria-labelledby="advisory-tab">
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="main-card bg-white text-primary">
+                            <i class="fas fa-tint main-icon"></i>
+                            <h5 class="card-title">सिंचाई (Irrigation)</h5>
+                            <p class="small text-muted mb-0" id="irrigation-advice">सलाह: **आज शाम 7 बजे** सिंचाई करें (मिट्टी की नमी कम है)।</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="main-card bg-white text-warning">
+                            <i class="fas fa-seedling main-icon"></i>
+                            <h5 class="card-title">बुवाई/कटाई (Sowing/Harvest)</h5>
+                            <p class="small text-muted mb-0" id="harvest-advice">सलाह: कटाई के लिए **सर्वोत्तम दिन:** 28 Oct (उच्चतम तेल उपज).</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="main-card bg-white text-success">
+                            <i class="fas fa-map-marked-alt main-icon"></i>
+                            <h5 class="card-title">खेत की सेहत (Field Health)</h5>
+                            <p class="small text-muted mb-0" id="health-report" onclick="showNutrientCheck()">रिपोर्ट: **खेत की सेहत 92%** है। **पोषक तत्व** जाँचें।</p>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="col-md-4">
-              <div class="card p-3">
-                <h6 class="fw-semibold">Pest Risk</h6>
-                <div>NDVI: ${ndvi}</div>
-                <div>Humidity: ${pestAdvice.meanHum}%</div>
-                <div>Risk: <strong>${pestAdvice.level}</strong></div>
-                <ul class="mb-0">${pestList}</ul>
-              </div>
+
+            <div class="tab-pane fade" id="market-pane" role="tabpanel" aria-labelledby="market-tab">
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="main-card bg-white text-info" id="price-card" onclick="fetchMarketPrice()">
+                            <i class="fas fa-chart-line main-icon"></i>
+                            <h5 class="card-title">सोयाबीन भाव (Soybean Price)</h5>
+                            <p class="lead mb-1 text-info" id="soybean-price">₹ 4,950/क्विंटल <i class="fas fa-arrow-up text-success"></i></p>
+                            <p class="small text-muted mb-0">AI सलाह: **10 दिन** में दाम **बढ़ेंगे**।</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="main-card bg-white text-dark" id="direct-buyer-card">
+                            <i class="fas fa-store main-icon"></i>
+                            <h5 class="card-title">सीधा ख़रीदार (Direct Buyer)</h5>
+                            <p class="small text-muted mb-0" id="buyer-offer">प्रोसेसर B (इन्दौर) से **₹ 5,020** का ऑफर मिला है।</p>
+                            <button class="btn btn-sm btn-success mt-2" id="accept-btn" onclick="acceptOffer()">ऑफर स्वीकार करें (Accept Offer)</button>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="main-card bg-white text-secondary">
+                            <i class="fas fa-map-pin main-icon"></i>
+                            <h5 class="card-title">नज़दीकी मंडी (Nearest Mandi)</h5>
+                            <p class="small text-muted mb-0">दूरी: **15 KM**। आज की क्लोजिंग: ₹ 4,800/क्विंटल।</p>
+                            <button class="btn btn-sm btn-outline-secondary mt-2" onclick="viewMap()">मैप देखें (View Map)</button>
+                        </div>
+                    </div>
+                </div>
             </div>
-          </div>
-        `;
-      }
 
-      html += `
-        <p class="mt-3 small-text">
-          - Connect Sentinel Hub / Google Earth Engine for real NDVI data.<br>
-          - Use Twilio/WhatsApp Business API for alert notifications.
-        </p>
-      `;
+            <div class="tab-pane fade" id="credit-pane" role="tabpanel" aria-labelledby="credit-tab">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="main-card bg-white text-danger">
+                            <i class="fas fa-money-check-alt main-icon"></i>
+                            <h5 class="card-title">कर्ज़ पात्रता (Loan Eligibility)</h5>
+                            <p class="lead mb-1 text-danger" id="loan-amount">₹ **50,000** तक</p>
+                            <p class="small text-muted mb-0">आधार VCF स्कोर: **A-**। पिछले VCP रिकॉर्ड के आधार पर।</p>
+                            <button class="btn btn-sm btn-danger mt-2" onclick="applyForLoan()">आवेदन करें (Apply Now)</button>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="main-card bg-white text-primary">
+                            <i class="fas fa-shield-alt main-icon"></i>
+                            <h5 class="card-title">फ़सल बीमा (Crop Insurance)</h5>
+                            <p class="small text-muted mb-0">आपकी **सोयाबीन फ़सल** का बीमा सक्रिय है। प्रीमियम: ₹ 1,200.</p>
+                            <button class="btn btn-sm btn-primary mt-2" onclick="viewDocuments()">बीमा दस्तावेज़ देखें (View Documents)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-      appContainer.innerHTML = html;
+        </div>
 
-      const inputEl = document.getElementById("place-input");
-      const btnEl = document.getElementById("run-button");
+        <p class="text-center text-muted small mt-5">यह प्लेटफ़ॉर्म **U-DEP डेटा प्रोटोकॉल** पर काम करता है, जो आपको सटीक और सुरक्षित जानकारी देता है।</p>
 
-      if (inputEl) {
-        inputEl.addEventListener("input", (e) => (state.place = e.target.value));
-      }
-      if (btnEl) btnEl.addEventListener("click", run);
-    }
+    </div>
 
-    document.addEventListener("DOMContentLoaded", render);
-  </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // --- Core User Data ---
+        const USER_NAME = "रामलाल जी";
+        const CROP = "सोयाबीन";
+        
+        // --- 1. Dynamic Greeting ---
+        function updateGreeting() {
+            document.getElementById('user-greeting').innerHTML = `नमस्ते, ${USER_NAME}! आपका खेत: प्लॉट 42-A (${CROP})`;
+        }
+
+        // --- 2. Voice Command Simulator (Enhanced) ---
+        function simulateVoiceCommand() {
+            const possibleResponses = [
+                `**आवाज़ सक्रिय (Voice Active):** 'आज का सोयाबीन का भाव 5,010 रुपये है।'`,
+                `**आवाज़ सक्रिय (Voice Active):** 'आपके खेत में सिंचाई की आवश्यकता है, शाम 7 बजे करें।'`,
+                `**आवाज़ सक्रिय (Voice Active):** 'अगले तीन दिन मौसम साफ रहेगा, कटाई की तैयारी करें।'`,
+                `**आवाज़ सक्रिय (Voice Active):** 'नज़दीकी खाद की दुकान 5 KM दूर है।'`
+            ];
+            const randomIndex = Math.floor(Math.random() * possibleResponses.length);
+            document.getElementById('voice-response').innerHTML = possibleResponses[randomIndex];
+            
+            // Revert message after a short delay
+            setTimeout(() => {
+                document.getElementById('voice-response').innerHTML = `Example: **"बाज़ार भाव कितना है?"** (What is the market price?)`;
+            }, 5000);
+        }
+
+        // --- 3. Real-time Market Price Simulator ---
+        let currentPrice = 4950;
+        let isPriceRising = true;
+
+        function fetchMarketPrice() {
+            // Simulate fetching new market price (slight random fluctuation)
+            const fluctuation = Math.floor(Math.random() * 50) * (Math.random() > 0.5 ? 1 : -1);
+            const newPrice = currentPrice + fluctuation;
+
+            const priceElement = document.getElementById('soybean-price');
+            let arrowIcon = '';
+            
+            if (newPrice > currentPrice) {
+                arrowIcon = '<i class="fas fa-arrow-up text-success"></i>';
+                isPriceRising = true;
+            } else if (newPrice < currentPrice) {
+                arrowIcon = '<i class="fas fa-arrow-down text-danger"></i>';
+                isPriceRising = false;
+            } else {
+                arrowIcon = '<i class="fas fa-minus text-secondary"></i>';
+            }
+
+            currentPrice = newPrice;
+            priceElement.innerHTML = `₹ ${currentPrice.toLocaleString()}/क्विंटल ${arrowIcon}`;
+            
+            // Simulates the AI advice updating based on the trend
+            const adviceElement = priceElement.nextElementSibling;
+            if (isPriceRising) {
+                adviceElement.innerHTML = `AI सलाह: **7 दिन** में दाम **बढ़ेंगे**।`;
+            } else {
+                adviceElement.innerHTML = `AI सलाह: **दाम स्थिर** हैं, अभी न बेचें।`;
+            }
+
+            // Provide user feedback
+            if (document.getElementById('market-pane').classList.contains('active')) {
+                console.log(`Market price updated to ${currentPrice}`);
+            }
+        }
+        
+        // Fetch new price every 60 seconds (simulated live feed)
+        setInterval(fetchMarketPrice, 60000);
+
+
+        // --- 4. Interactive 'Accept Offer' Button ---
+        function acceptOffer() {
+            const button = document.getElementById('accept-btn');
+            const card = document.getElementById('direct-buyer-card');
+            
+            if (button.innerText.includes('Accept')) {
+                // Simulate transaction processing
+                button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> प्रोसेसिंग...';
+                button.classList.remove('btn-success');
+                button.classList.add('btn-warning');
+
+                setTimeout(() => {
+                    // Update to 'Accepted' status
+                    button.innerHTML = '<i class="fas fa-check-circle"></i> ऑफर स्वीकृत (Accepted)';
+                    button.classList.remove('btn-warning');
+                    button.classList.add('btn-success');
+                    button.disabled = true;
+
+                    // Update card visually
+                    card.classList.add('accepted-offer');
+                    document.getElementById('buyer-offer').innerHTML = 'स्थिति: **डीलर द्वारा भुगतान की प्रतीक्षा है**। (Pending payment from dealer).';
+                    alert('ऑफर स्वीकार कर लिया गया है। भुगतान और लॉजिस्टिक्स की जानकारी जल्द ही SMS द्वारा मिलेगी।');
+                }, 2000); // 2 second delay for processing simulation
+            }
+        }
+
+        // --- 5. Other Action Simulators ---
+        function showSprayMethod() {
+            alert('छिड़काव विधि: 20 ग्राम AI-Recommended Pesticide प्रति 10 लीटर पानी में मिलाकर सुबह 8 बजे से पहले छिड़काव करें। (View detailed video instruction)');
+        }
+
+        function showForecast() {
+            alert('7 दिन का मौसम: आज - बादल, कल - बारिश, परसों - साफ। तापमान: 28°C-35°C।');
+        }
+
+        function showNutrientCheck() {
+            alert('पोषक तत्व रिपोर्ट: नाइट्रोजन - कम (Low). फ़ॉस्फ़ोरस - मध्यम (Medium). पोटाश - पर्याप्त (Sufficient). **10 किलो यूरिया प्रति एकड़** डालने की सलाह है।');
+        }
+
+        function viewMap() {
+            alert('Google Maps खुल रहा है। नज़दीकी मंडी (15 KM) तक का सबसे छोटा रास्ता दिखा रहा है।');
+        }
+
+        function applyForLoan() {
+            alert('कर्ज़ आवेदन शुरू! आपके VCF स्कोर (A-) के आधार पर, बैंक से 24 घंटे में संपर्क किया जाएगा। आवश्यक दस्तावेज़: आधार, खसरा।');
+        }
+
+        function viewDocuments() {
+            alert('बीमा दस्तावेज़ (PDF) डाउनलोड हो रहा है।');
+        }
+
+    </script>
 </body>
 </html>

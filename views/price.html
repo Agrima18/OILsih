@@ -1,97 +1,187 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Market Prices - Farmer Portal</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        .header-prices {
-            background-color: #fff3e0;
-            padding: 30px 0;
-            border-bottom: 3px solid #ffc107;
-        }
-        .chart-placeholder {
-            min-height: 350px; /* Space for the stock/price charts */
-            background-color: #e9ecef;
-            border-radius: 0.5rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #6c757d;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Market Prices - Farmer Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    .header-prices {
+      background-color: #fff3e0;
+      padding: 30px 0;
+      border-bottom: 3px solid #ffc107;
+    }
+    canvas {
+      width: 100% !important;
+      height: 350px !important;
+    }
+    .trend-up { color: #28a745; font-weight: 600; }
+    .trend-down { color: #dc3545; font-weight: 600; }
+  </style>
 </head>
 <body>
 
-    <div class="container-fluid header-prices">
-        <div class="container">
-            <h1 class="display-5">Market Prices 💰</h1>
-            <p class="lead text-muted">Live market prices and forecasting for better selling decisions.</p>
-        </div>
+  <!-- Header -->
+  <div class="container-fluid header-prices">
+    <div class="container">
+      <h1 class="display-5">Market Prices 💰</h1>
+      <p class="lead text-muted">Live market prices and AI-based forecasting for better selling decisions.</p>
+    </div>
+  </div>
+
+  <div class="container my-5">
+    <!-- Search -->
+    <div class="row mb-4">
+      <div class="col-md-8">
+        <input type="text" id="searchInput" class="form-control" placeholder="Search Mandi or Product (e.g., Soybeans, Indore Mandi)">
+      </div>
+      <div class="col-md-4">
+        <button id="forecastBtn" class="btn btn-warning w-100">🔮 View Price Forecast</button>
+      </div>
     </div>
 
-    <div class="container my-5">
-        <div class="row mb-4">
-            <div class="col-md-8">
-                <input type="text" class="form-control" placeholder="Search Mandi or Product (e.g., Soybeans, Indore Mandi)">
-            </div>
-            <div class="col-md-4">
-                <button class="btn btn-warning w-100">View Price Forecast</button>
-            </div>
-        </div>
+    <!-- Charts -->
+    <h4 class="mb-4">Stock Analysis & Trend Visuals</h4>
+    <div class="row g-4 mb-5">
+      <div class="col-lg-6">
+        <h5>Soybean Price Trend (Last 6 Months)</h5>
+        <canvas id="priceChart"></canvas>
+      </div>
 
-        <h4 class="mb-4">Stock Analysis & Trend Visuals</h4>
-        <div class="row g-4 mb-5">
-            <div class="col-lg-6">
-                <h5>Soybean Price Trend (Last 6 Months)</h5>
-                <div class="chart-placeholder">
-                    [Chart Placeholder: Line Graph of Historical Price]
-                    <br>
-                    *Implement with Chart.js or similar library*
-                </div>
-            </div>
-
-            <div class="col-lg-6">
-                <h5>AI Price Forecast (Next 30 Days)</h5>
-                <div class="chart-placeholder">
-                    [Chart Placeholder: Predictive Price Line Graph]
-                </div>
-            </div>
-        </div>
-
-        <h4 class="mb-4">Live Prices (Rates per Quintal)</h4>
-        <div class="table-responsive">
-            <table class="table table-hover align-middle">
-                <thead class="table-light">
-                    <tr>
-                        <th>Product</th>
-                        <th>Mandi Location</th>
-                        <th>Current Price (₹/Qt)</th>
-                        <th>24h Change</th>
-                        <th>Trend</th>
-                        <th>AI Forecast (7 Days)</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>**Soybean Seed (Grade A)**</td>
-                        <td>Indore Mandi</td>
-                        <td>**₹ 4,850**</td>
-                        <td class="text-success">+ ₹ 55</td>
-                        <td><span class="badge bg-success">UP</span></td>
-                        <td>Slightly Upward</td>
-                    </tr>
-                    </tbody>
-            </table>
-        </div>
-
-        <h4 class="mt-5 mb-3">Selling Advisory</h4>
-        <div class="card p-4 bg-light border-warning border-3">
-            <p class="mb-0">The AI model suggests **holding** your Groundnut stock for another 10 days due to a strong projected price rise influenced by international demand and domestic inventory levels.</p>
-        </div>
+      <div class="col-lg-6">
+        <h5>AI Price Forecast (Next 30 Days)</h5>
+        <canvas id="forecastChart"></canvas>
+      </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Table -->
+    <h4 class="mb-4">Live Prices (Rates per Quintal)</h4>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle" id="priceTable">
+        <thead class="table-light">
+          <tr>
+            <th>Product</th>
+            <th>Mandi Location</th>
+            <th>Current Price (₹/Qt)</th>
+            <th>24h Change</th>
+            <th>Trend</th>
+            <th>AI Forecast (7 Days)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Soybean Seed (Grade A)</strong></td>
+            <td>Indore Mandi</td>
+            <td id="priceValue">₹ 4,850</td>
+            <td id="priceChange" class="trend-up">+ ₹ 55</td>
+            <td id="priceTrend"><span class="badge bg-success">UP</span></td>
+            <td id="aiForecastText">Slightly Upward</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Advisory -->
+    <h4 class="mt-5 mb-3">Selling Advisory</h4>
+    <div class="card p-4 bg-light border-warning border-3">
+      <p class="mb-0">
+        The AI model suggests <strong>holding</strong> your Groundnut stock for another 10 days due to a strong projected price rise influenced by international demand and domestic inventory levels.
+      </p>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // ======== HISTORICAL PRICE CHART ========
+    const priceCtx = document.getElementById('priceChart').getContext('2d');
+    const priceData = [4700, 4725, 4800, 4880, 4950, 4850];
+    new Chart(priceCtx, {
+      type: 'line',
+      data: {
+        labels: ['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
+        datasets: [{
+          label: 'Soybean Price (₹/Quintal)',
+          data: priceData,
+          borderColor: '#f39c12',
+          backgroundColor: 'rgba(255,193,7,0.2)',
+          fill: true,
+          tension: 0.4,
+          borderWidth: 3
+        }]
+      },
+      options: {
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: false } }
+      }
+    });
+
+    // ======== AI PRICE FORECAST CHART ========
+    const forecastCtx = document.getElementById('forecastChart').getContext('2d');
+    function generateForecast() {
+      let prices = [];
+      let base = 4850;
+      for (let i = 0; i < 30; i++) {
+        base += (Math.random() * 40 - 10); // simulate small up/down changes
+        prices.push(base.toFixed(0));
+      }
+      return prices;
+    }
+
+    const forecastChart = new Chart(forecastCtx, {
+      type: 'line',
+      data: {
+        labels: Array.from({ length: 30 }, (_, i) => 'Day ' + (i + 1)),
+        datasets: [{
+          label: 'AI Forecasted Price (₹/Quintal)',
+          data: generateForecast(),
+          borderColor: '#28a745',
+          backgroundColor: 'rgba(40,167,69,0.2)',
+          fill: true,
+          borderWidth: 3,
+          tension: 0.3
+        }]
+      },
+      options: {
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: false } },
+        animation: { duration: 800 }
+      }
+    });
+
+    // Auto-refresh forecast chart every 10s (simulated AI)
+    setInterval(() => {
+      forecastChart.data.datasets[0].data = generateForecast();
+      forecastChart.update();
+    }, 10000);
+
+    // ======== DYNAMIC PRICE TABLE UPDATE ========
+    const priceValue = document.getElementById('priceValue');
+    const priceChange = document.getElementById('priceChange');
+    const priceTrend = document.getElementById('priceTrend');
+    const aiForecastText = document.getElementById('aiForecastText');
+
+    function updatePrice() {
+      let basePrice = 4850 + Math.random() * 100 - 50;
+      let change = (Math.random() * 120 - 60).toFixed(0);
+      let isUp = change >= 0;
+
+      priceValue.textContent = '₹ ' + basePrice.toFixed(0);
+      priceChange.textContent = (isUp ? '+ ₹ ' : '- ₹ ') + Math.abs(change);
+      priceChange.className = isUp ? 'trend-up' : 'trend-down';
+      priceTrend.innerHTML = `<span class="badge ${isUp ? 'bg-success' : 'bg-danger'}">${isUp ? 'UP' : 'DOWN'}</span>`;
+      aiForecastText.textContent = isUp ? 'Upward Momentum' : 'Slight Dip Expected';
+    }
+
+    setInterval(updatePrice, 7000); // Update every 7s
+
+    // Button for forecast alert
+    document.getElementById('forecastBtn').addEventListener('click', () => {
+      alert("📈 AI Forecast: Prices likely to increase by 2-3% over the next 30 days based on current trends.");
+    });
+  </script>
+
 </body>
 </html>

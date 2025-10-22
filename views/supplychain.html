@@ -1,192 +1,268 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Supply Chain Tracking | AI Oilseed Dashboard</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <style>
-    body {
-      font-family: "Inter", sans-serif;
-      background-color: #f8fafc;
-    }
-
-    /* Header */
-    .header {
-      background: linear-gradient(90deg, #eaf4ff, #f8f9fa);
-      padding: 25px 0;
-      border-bottom: 2px solid #e1e7ef;
-    }
-
-    .header h1 {
-      font-weight: 700;
-      color: #002b5b;
-    }
-
-    /* Shipment Cards */
-    .shipment-card {
-      background: #fff;
-      border-radius: 1rem;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-      transition: all 0.3s ease;
-      padding: 25px;
-    }
-
-    .shipment-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.1);
-    }
-
-    .status-badge {
-      font-size: 0.85rem;
-      padding: 0.4rem 0.75rem;
-      border-radius: 1rem;
-      font-weight: 600;
-    }
-
-    .status-intransit {
-      background-color: #cfe2ff;
-      color: #084298;
-    }
-
-    .status-completed {
-      background-color: #d1e7dd;
-      color: #0f5132;
-    }
-
-    .status-pending {
-      background-color: #fff3cd;
-      color: #664d03;
-    }
-
-    .progress {
-      height: 10px;
-      border-radius: 1rem;
-    }
-
-    .btn-custom {
-      font-weight: 600;
-      border-radius: 30px;
-      padding: 8px 20px;
-    }
-
-    footer {
-      font-size: 0.9rem;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OilChain: Unified AI Value Chain Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body { background-color: #f8f9fa; }
+        .platform-header {
+            background-color: #6f42c1; /* Theme purple */
+            color: white;
+            padding: 20px 0;
+            border-bottom: 5px solid #28a745;
+            margin-bottom: 20px;
+        }
+        .nav-link.active {
+            background-color: #28a745 !important;
+            color: white !important;
+        }
+        .card { border-radius: 0.75rem; }
+        .placeholder {
+            min-height: 300px;
+            background-color: #e9ecef;
+            border-radius: 0.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+            border: 1px dashed #ced4da;
+            padding: 20px;
+            text-align: center;
+        }
+        .metric-card {
+            min-height: 120px;
+        }
+        /* Guide specific styling */
+        .guide-box {
+            background-color: #e6f7ff; /* Light blue background for emphasis */
+            border-left: 5px solid #007bff;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .guide-box h5 {
+            color: #007bff;
+        }
+        /* Voice Command Styling */
+        .voice-command-box {
+            background-color: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .voice-command-btn {
+            font-size: 2rem;
+            padding: 10px 20px;
+        }
+    </style>
 </head>
 <body>
 
-  <!-- Header -->
-  <header class="header text-center">
-    <div class="container">
-      <a href="processors.html" class="btn btn-outline-secondary btn-sm float-start ms-3">← Back</a>
-      <h1 class="display-6 mb-1">🚚 Supply Chain Tracking</h1>
-      <p class="lead text-muted mb-0">Track raw material movement from farms to your processing facility</p>
-    </div>
-  </header>
-
-  <!-- Export Button -->
-  <section class="text-center mt-4 mb-3">
-    <a href="#" class="btn btn-primary fw-semibold btn-lg">Export Report</a>
-  </section>
-
-  <!-- Shipments Section -->
-  <section class="container my-5">
-    <h2 class="fw-bold text-primary mb-4 text-center">Active Shipments</h2>
-    
-    <div class="row g-4">
-
-      <!-- Shipment 1 -->
-      <div class="col-md-6 col-lg-4">
-        <div class="shipment-card h-100">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <h5 class="mb-0 fw-semibold">Shipment SH001</h5>
-            <span class="status-badge status-intransit">In Transit</span>
-          </div>
-          <p class="text-muted mb-3">Track the live movement of your shipment.</p>
-          <div class="mb-2"><strong>Origin:</strong> Rajasthan Farm Cooperative</div>
-          <div class="mb-2"><strong>Destination:</strong> Mumbai Processing Unit</div>
-          <div class="mb-2"><strong>Crop Type:</strong> Mustard Seeds</div>
-          <div class="mb-2"><strong>Quantity:</strong> 5000 kg</div>
-          <div class="mb-2"><strong>ETA:</strong> 2 hours</div>
-
-          <div class="mt-3">
-            <label class="form-label small mb-1">Progress</label>
-            <div class="progress mb-2">
-              <div class="progress-bar bg-primary" role="progressbar" style="width: 75%">75%</div>
+    <div class="container-fluid platform-header">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="display-4"><i class="fas fa-seedling"></i> OilChain AI Value Platform</h1>
+                <p class="lead">Unified Interface for Farmers, FPOs, Processors, and Retailers.</p>
             </div>
-          </div>
-          <a href="#" class="btn btn-outline-primary btn-custom mt-2">View Details</a>
-        </div>
-      </div>
-
-      <!-- Shipment 2 -->
-      <div class="col-md-6 col-lg-4">
-        <div class="shipment-card h-100">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <h5 class="mb-0 fw-semibold">Shipment SH002</h5>
-            <span class="status-badge status-completed">Completed</span>
-          </div>
-          <p class="text-muted mb-3">Shipment successfully delivered to the destination.</p>
-          <div class="mb-2"><strong>Origin:</strong> Gujarat FPO</div>
-          <div class="mb-2"><strong>Destination:</strong> Mumbai Processing Unit</div>
-          <div class="mb-2"><strong>Crop Type:</strong> Groundnut</div>
-          <div class="mb-2"><strong>Quantity:</strong> 8000 kg</div>
-          <div class="mb-2"><strong>ETA:</strong> Delivered</div>
-
-          <div class="mt-3">
-            <label class="form-label small mb-1">Progress</label>
-            <div class="progress mb-2">
-              <div class="progress-bar bg-success" role="progressbar" style="width: 100%">100%</div>
+            <div class="dropdown">
+                <button class="btn btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-globe"></i> Language: English
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="#">हिंदी (Hindi)</a></li>
+                    <li><a class="dropdown-item" href="#">मराठी (Marathi)</a></li>
+                    <li><a class="dropdown-item" href="#">తెలుగు (Telugu)</a></li>
+                    <li><a class="dropdown-item" href="#">English</a></li>
+                </ul>
             </div>
-          </div>
-          <a href="#" class="btn btn-outline-success btn-custom mt-2">View Details</a>
-        </div>
-      </div>
-
-      <!-- Shipment 3 -->
-      <div class="col-md-6 col-lg-4">
-        <div class="shipment-card h-100">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <h5 class="mb-0 fw-semibold">Shipment SH003</h5>
-            <span class="status-badge status-pending">Pending</span>
-          </div>
-          <p class="text-muted mb-3">Shipment yet to begin its transit from the farm.</p>
-          <div class="mb-2"><strong>Origin:</strong> Maharashtra Farmers Group</div>
-          <div class="mb-2"><strong>Destination:</strong> Mumbai Processing Unit</div>
-          <div class="mb-2"><strong>Crop Type:</strong> Soybean</div>
-          <div class="mb-2"><strong>Quantity:</strong> 3500 kg</div>
-          <div class="mb-2"><strong>ETA:</strong> 12 hours</div>
-
-          <div class="mt-3">
-            <label class="form-label small mb-1">Progress</label>
-            <div class="progress mb-2">
-              <div class="progress-bar bg-warning" role="progressbar" style="width: 20%">20%</div>
             </div>
-          </div>
-          <a href="#" class="btn btn-outline-warning btn-custom mt-2">View Details</a>
-        </div>
-      </div>
     </div>
-  </section>
 
-  <!-- CTA -->
-  <section class="container-fluid bg-primary text-white text-center py-5">
-    <div class="container">
-      <h3 class="fw-bold">Enhance Supply Chain Efficiency</h3>
-      <p class="lead mb-4">Monitor, analyze, and optimize raw material logistics in real-time with AI-powered insights.</p>
-      <a href="#" class="btn btn-warning btn-lg fw-semibold me-2">Generate Report</a>
-      <a href="processors.html" class="btn btn-outline-light btn-lg fw-semibold">Back to Dashboard</a>
+    <div class="container my-4">
+        <ul class="nav nav-tabs mb-4" id="mainTabs" role="tablist">
+            <li class="nav-item" role="presentation"><button class="nav-link active" id="dashboard-tab" data-bs-toggle="tab" data-bs-target="#dashboard" type="button" role="tab" aria-controls="dashboard" aria-selected="true"><i class="fas fa-tachometer-alt"></i> Dashboard</button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link" id="farmer-tab" data-bs-toggle="tab" data-bs-target="#farmer" type="button" role="tab" aria-controls="farmer" aria-selected="false"><i class="fas fa-user-tie"></i> Farmer/FPO Portal</button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link" id="market-tab" data-bs-toggle="tab" data-bs-target="#market" type="button" role="tab" aria-controls="market" aria-selected="false"><i class="fas fa-chart-line"></i> Market & Trade</button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link" id="processor-tab" data-bs-toggle="tab" data-bs-target="#processor" type="button" role="tab" aria-controls="processor" aria-selected="false"><i class="fas fa-industry"></i> Supply Chain & QA</button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link" id="governance-tab" data-bs-toggle="tab" data-bs-target="#governance" type="button" role="tab" aria-controls="governance" aria-selected="false"><i class="fas fa-lock"></i> Governance & Access</button></li>
+            </ul>
+
+        <div class="tab-content" id="mainTabsContent">
+
+            <div class="tab-pane fade show active" id="dashboard" role="tabpanel" aria-labelledby="dashboard-tab">
+                <h2 class="mb-4">Platform Key Performance Indicators (KPIs)</h2>
+                <div class="row g-4 mb-5">
+                    <div class="col-lg-3 col-md-6"><div class="card p-3 metric-card text-center bg-light border-success"><p class="text-uppercase text-muted mb-1">National Production (Current)</p><h3 class="text-success">42.61 MT</h3><p class="small">Target 2030-31: **69 MT**</p></div></div>
+                    <div class="col-lg-3 col-md-6"><div class="card p-3 metric-card text-center bg-light border-primary"><p class="text-uppercase text-muted mb-1">Farmer VCF Adoption Rate</p><h3 class="text-primary">72%</h3><p class="small">Linked to high-yield seed purchase.</p></div></div>
+                    <div class="col-lg-3 col-md-6"><div class="card p-3 metric-card text-center bg-light border-warning"><p class="text-uppercase text-muted mb-1">Avg. Price Realization (Platform)</p><h3 class="text-warning">₹ 4,950/Qt</h3><p class="small">+3% over local Mandi rate.</p></div></div>
+                    <div class="col-lg-3 col-md-6"><div class="card p-3 metric-card text-center bg-light border-danger"><p class="text-uppercase text-muted mb-1">Post-Harvest Loss Reduction</p><h3 class="text-danger">🔻 18%</h3><p class="small">Due to optimized VCP logistics.</p></div></div>
+                </div>
+
+                <h3 class="mb-4">Platform Capabilities: VCF, VCP, and OS Integration</h3>
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="card p-3 bg-white h-100">
+                            <h5><i class="fas fa-hand-holding-usd text-success"></i> Value Chain Financing (VCF)</h5>
+                            <p class="small text-muted">Performance-based credit scoring and instant insurance linkage.</p>
+                            <span class="badge bg-success">Status: Integrated</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card p-3 bg-white h-100">
+                            <h5><i class="fas fa-tasks text-info"></i> Value Chain Performance (VCP)</h5>
+                            <p class="small text-muted">AI advisories, real-time demand matching, and logistics optimization.</p>
+                            <span class="badge bg-info">Status: Optimized</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card p-3 bg-white h-100">
+                            <h5><i class="fas fa-award text-warning"></i> Quality & Support (OS)</h5>
+                            <p class="small text-muted">Blockchain traceability, Quality Certification, and Agri-Stack compliance.</p>
+                            <span class="badge bg-warning text-dark">Status: Certified</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="farmer" role="tabpanel" aria-labelledby="farmer-tab">
+                <h2 class="mb-4 text-primary"><i class="fas fa-user-tie"></i> Crop Planning & Alerts</h2>
+
+                <div class="voice-command-box">
+                    <p class="lead mb-2">Need a quick answer? Use the **Voice Command** button!</p>
+                    <button class="btn btn-warning voice-command-btn"><i class="fas fa-microphone"></i> Speak Command</button>
+                    <p class="small mt-2 text-muted">Example: "सरसों के लिए मौसम कैसा रहेगा?" (How will the weather be for mustard?)</p>
+                </div>
+                <div class="guide-box">
+                    <h5><i class="fas fa-book-open"></i> Farmer's Quick Guide to the Dashboard</h5>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <p class="mb-1 fw-bold"><i class="fas fa-map-marked-alt text-danger"></i> Map Color:</p>
+                            <p class="small mb-0">🔴 **Red/Orange** means **High Pest/Disease Risk**. Spray immediately!</p>
+                            <p class="small mb-0">🟢 **Green** means **Good Weather**. Proceed with planting/fertilizing.</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p class="mb-1 fw-bold"><i class="fas fa-calendar-alt text-success"></i> Calendar Dates:</p>
+                            <p class="small mb-0">📅 **Green Dates** are **AI Recommended** for best yield (VCP).</p>
+                            <p class="small mb-0">⚠️ **Yellow Dates** are **Critical Deadlines** (e.g., final sowing day).</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p class="mb-1 fw-bold"><i class="fas fa-percent text-primary"></i> Credit & Price:</p>
+                            <p class="small mb-0">⬆️ **Up/Down Arrows** in **Market Tab** show if price will rise or fall.</p>
+                            <p class="small mb-0">💰 Use the **Credit Module** to check your loan eligibility based on VCP history.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4 mb-5">
+                    <div class="col-lg-6">
+                        <h5 class="text-primary">1. Geospatial Weather & Pest Alerts (Map)</h5>
+                        <div class="placeholder">
+                            <i class="fas fa-map-marked-alt fa-3x mb-3"></i>
+                            [Interactive Map Placeholder: Shows Farm Location with Real-time Weather/Pest Overlays]
+                            <p class="small mt-2">Check the map for **Red Zones** near your field. (See Guide Above)</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <h5 class="text-primary">2. AI Crop Planning & Schedule (Smart Calendar)</h5>
+                        <div class="placeholder">
+                            <i class="fas fa-calendar-alt fa-3x mb-3"></i>
+                            [Smart Calendar Placeholder: Auto-populated with Optimal Sowing/Harvest Dates]
+                            <p class="small mt-2">Recommended Crop: **High-Yield Soybean** | Sowing Window: Oct 25 - Nov 10</p>
+                            <button class="btn btn-sm btn-outline-success">Add to Schedule</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="market" role="tabpanel" aria-labelledby="market-tab">
+                <h2 class="mb-4 text-success"><i class="fas fa-chart-line"></i> Price Analysis & Direct Linkage</h2>
+                
+                <div class="row g-4 mb-5">
+                    <div class="col-lg-6">
+                        <h5 class="text-success">1. Price Trend Analysis (Stock Analysis)</h5>
+                        <div class="placeholder">
+                            <i class="fas fa-chart-area fa-3x mb-3"></i>
+                            [Chart Placeholder: Candlestick/Line Graph of Soybean Price & AI Forecast (Next 30 Days)]
+                            <p class="small mt-2">Advisory: **SELL** stock in 15 days for peak profit realization. Check the **up/down** trend.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <h5 class="text-success">2. Buyer Location & Demand (Map)</h5>
+                        <div class="placeholder">
+                            <i class="fas fa-map-pin fa-3x mb-3"></i>
+                            [Interactive Map Placeholder: Shows Verified Processor/Retailer Locations & Demand Intensity]
+                            <p class="small mt-2">Use **Direct Market Access** to connect and submit a quote.</p>
+                            <button class="btn btn-sm btn-success">View Buyer Offers</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-pane fade" id="processor" role="tabpanel" aria-labelledby="processor-tab">
+                <h2 class="mb-4 text-warning"><i class="fas fa-industry"></i> Inventory, Traceability, & Quality Assurance</h2>
+                
+                <div class="row g-4 mb-5">
+                    <div class="col-lg-6">
+                        <h5 class="text-warning">1. Inventory & Stock-Out Analysis (Processor VCP)</h5>
+                        <div class="placeholder">
+                            <i class="fas fa-layer-group fa-3x mb-3"></i>
+                            [Chart Placeholder: Stock Level vs. Projected Demand/Usage (Time-to-Stock-Out)]
+                            <p class="small mt-2">Alert: Groundnut Raw Material: **45 Days Remaining**.</p>
+                            <button class="btn btn-sm btn-warning">Initiate Procurement</button>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <h5 class="text-warning">2. Blockchain Traceability (Farm-to-Fork QA)</h5>
+                        <div class="placeholder">
+                            <i class="fas fa-link fa-3x mb-3"></i>
+                            <input type="text" class="form-control mb-3 w-75" placeholder="Enter Batch ID (e.g., SOY-IND23-045)">
+                            <p class="small mt-2">Result: Verified Quality Score: **98/100** | Origin: **Indore FPO** | Status: **On Shelf**</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="governance" role="tabpanel" aria-labelledby="governance-tab">
+                <h2 class="mb-4 text-secondary"><i class="fas fa-lock"></i> Governance & Access Strategy</h2>
+                
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="card p-4 h-100 bg-white border-info">
+                            <h4 class="text-info"><i class="fas fa-database"></i> Unified Data Exchange Protocol (U-DEP)</h4>
+                            <p class="lead small">**Addressing Data Standardisation**</p>
+                            <hr>
+                            <p class="small">U-DEP is the mandatory standard for all data flowing between farmers, FPOs, and processors. It ensures data is clean, standardized, and AI-ready.</p>
+                            <ul class="list-unstyled small">
+                                <li><i class="fas fa-check-circle text-success me-2"></i> **Mandatory Geospatial Tagging:** Every record requires a Farm ID and GPS coordinate.</li>
+                                <li><i class="fas fa-check-circle text-success me-2"></i> **Standardized Field Naming (JSON):** Ensures all systems use consistent labels (e.g., 'Quantity\_Kg').</li>
+                                <li><i class="fas fa-check-circle text-success me-2"></i> **API Gateway:** Enforces U-DEP compliance before data is ingested by the AI models.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="card p-4 h-100 bg-white border-warning">
+                            <h4 class="text-warning"><i class="fas fa-mobile-alt"></i> Access and Literacy Strategy</h4>
+                            <p class="lead small">**Addressing Digital Literacy Barrier**</p>
+                            <hr>
+                            <p class="small">The platform offers multiple low-tech pathways to access critical AI advisories.</p>
+                            <ul class="list-unstyled small">
+                                <li><i class="fas fa-check-circle text-success me-2"></i> **Voice-First UI:** Primary interaction via simple **Vernacular Voice Commands** (see Farmer Portal).</li>
+                                <li><i class="fas fa-check-circle text-success me-2"></i> **Proactive SMS Alerts:** Critical advisories (Pest/Harvest) pushed directly to basic feature phones.</li>
+                                <li><i class="fas fa-check-circle text-success me-2"></i> **Missed Call/IVR Service:** Farmers can access Market Prices and Weather through a simple callback menu.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
     </div>
-  </section>
 
-  <!-- Footer -->
-  <footer class="container-fluid text-center py-3 bg-dark text-white-50">
-    <p class="mb-1">Ministry of Agriculture & Farmers Welfare</p>
-    <p class="mb-0">© 2025 OilChain Platform · Supply Chain Intelligence for Processors</p>
-  </footer>
-
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

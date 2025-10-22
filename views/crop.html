@@ -1,77 +1,263 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Crop Planning - Farmer Portal</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        .header-planning {
-            background-color: #f0fff0;
-            padding: 30px 0;
-            border-bottom: 3px solid #28a745;
-        }
-        .calendar-placeholder {
-            min-height: 500px; /* Space for the smart calendar */
-            background-color: #f8f9fa;
-            border-radius: 0.5rem;
-            padding: 20px;
-        }
-    </style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Oilseed Recommendation System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <style>
+    .hover-glow:hover { box-shadow: 0 10px 30px rgba(2,6,23,0.12); transform: translateY(-4px); }
+    .timeline-step { border-left: 3px solid rgba(0,0,0,0.06); padding-left: 12px; margin-bottom: 12px}
+    .badge { display:inline-block; padding:4px 8px; border-radius:999px; font-size:12px }
+  </style>
 </head>
-<body>
+<body class="bg-slate-50 text-slate-900 antialiased">
+  <header class="max-w-4xl mx-auto p-6 text-center">
+    <h1 class="text-3xl font-extrabold">Oilseed Crop Recommendation System</h1>
+    <p class="text-sm text-slate-600 mt-2">Location-aware advice: planting calendar, crop rotation, nutrients, pest schedule & harvest timeline.</p>
+  </header>
 
-    <div class="container-fluid header-planning">
-        <div class="container">
-            <h1 class="display-5">AI Crop Planning 🧠</h1>
-            <p class="lead text-muted">AI-powered advisories for optimal crop selection and timing.</p>
+  <main class="max-w-5xl mx-auto p-6 bg-white shadow-md rounded-2xl">
+    <form id="recommendForm" class="grid gap-4 md:grid-cols-2 md:gap-6">
+      <div>
+        <label class="block text-sm font-medium text-slate-700">Location (State)</label>
+        <input type="text" id="location" placeholder="e.g. Madhya Pradesh" class="w-full mt-1 border border-slate-300 p-2 rounded-md" required />
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-700">Crop Type</label>
+        <select id="crop" class="w-full mt-1 border border-slate-300 p-2 rounded-md" required>
+          <option value="">Choose crop</option>
+          <option value="soybean">Soybean</option>
+          <option value="groundnut">Groundnut</option>
+          <option value="mustard">Mustard</option>
+          <option value="sunflower">Sunflower</option>
+          <option value="sesame">Sesame</option>
+        </select>
+      </div>
+
+      <div class="md:col-span-2 flex gap-3">
+        <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2 rounded-md">Get Recommendation</button>
+        <button type="button" id="resetBtn" class="bg-gray-200 hover:bg-gray-300 text-slate-800 font-medium py-2 px-4 rounded-md">Reset</button>
+      </div>
+    </form>
+
+    <section id="resultSection" class="mt-8 grid gap-6 lg:grid-cols-2 hidden">
+      <div>
+        <div class="p-4 bg-emerald-50 rounded-lg border border-emerald-100">
+          <h2 class="text-lg font-semibold">Recommendation Summary</h2>
+          <div id="resultSummary" class="mt-3 text-sm text-slate-800"></div>
         </div>
-    </div>
 
-    <div class="container my-5">
-        <div class="row">
-            <div class="col-lg-6">
-                <h3>Recommended Activity Schedule (Smart Calendar)</h3>
-                <p class="text-muted">Calendar auto-populated with optimal dates for sowing, fertilizer application, and harvest based on AI models.</p>
-                
-                <div class="calendar-placeholder">
-                    [Smart Calendar / Scheduling Tool Placeholder]
-                    <br><br>
-                    *Implement with a JS Calendar Library (e.g., FullCalendar, React Date Picker)*
-                </div>
-            </div>
-            
-            <div class="col-lg-6">
-                <h4 class="mb-4">Top Crop Recommendations</h4>
-                
-                <div class="card recommendation-card p-3 border-success border-3 shadow-sm mb-4">
-                    <div class="card-body">
-                        <h5 class="card-title text-success">1. High-Yield Soybean Variety (JS 335)</h5>
-                        <p class="card-text">**Suitability:** Excellent (95%)</p>
-                        <ul>
-                            <li>**Optimal Sowing Window:** Oct 25 - Nov 10 (Click to add to calendar)</li>
-                            <li>**Expected Yield Increase:** +18% over regional average</li>
-                            <li>**Risk Profile:** Low pest risk due to recommended timing.</li>
-                        </ul>
-                        <button class="btn btn-sm btn-outline-success mt-2">View Detailed Plan</button>
-                    </div>
-                </div>
-
-                <div class="card recommendation-card p-3">
-                    <div class="card-body">
-                        <h5 class="card-title text-info">2. Hybrid Rapeseed/Mustard</h5>
-                        <p class="card-text">**Suitability:** Good (88%)</p>
-                        <ul>
-                            <li>**Optimal Sowing Window:** Nov 15 - Nov 30</li>
-                            <li>**Market Forecast:** Strong price outlook (High Demand).</li>
-                        </ul>
-                        <button class="btn btn-sm btn-outline-info mt-2">View Detailed Plan</button>
-                    </div>
-                </div>
-            </div>
+        <div class="mt-6 p-4 bg-white rounded-lg border shadow-sm">
+          <h3 class="font-semibold">Smart Calendar (Planting → Harvest)</h3>
+          <p class="text-xs text-slate-500 mt-1">Highlighted ranges show recommended planting and harvest windows for best yield.</p>
+          <input id="calendar" class="mt-3 p-2 rounded-md w-full border border-slate-200" placeholder="Calendar will load here" />
+          <div class="mt-3 text-xs text-slate-600">Tip: Use this as a planning guide — adjust for local microclimate and irrigation.</div>
         </div>
-    </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <div class="mt-6 p-4 bg-white rounded-lg border shadow-sm">
+          <h3 class="font-semibold">Crop Rotation Advice</h3>
+          <div id="rotationAdvice" class="mt-3 text-sm text-slate-700"></div>
+        </div>
+
+      </div>
+
+      <div>
+        <div class="p-4 bg-white rounded-lg border shadow-sm">
+          <h3 class="font-semibold">Planting Timeline & Key Actions</h3>
+          <div id="timeline" class="mt-3 text-sm"></div>
+        </div>
+
+        <div class="mt-6 p-4 bg-white rounded-lg border shadow-sm">
+          <h3 class="font-semibold">Nutrients & Fertilizer Schedule</h3>
+          <div id="nutritionPlan" class="mt-3 text-sm"></div>
+        </div>
+
+        <div class="mt-6 p-4 bg-white rounded-lg border shadow-sm">
+          <h3 class="font-semibold">Pest & Pesticide Guidance</h3>
+          <div id="pestPlan" class="mt-3 text-sm"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <section id="detailsSection" class="mt-8 hidden">
+      <div class="p-4 bg-blue-50 rounded-lg border">
+        <h3 class="font-semibold">Notes & Best Practices</h3>
+        <ul class="mt-3 text-sm text-slate-700 list-disc pl-5">
+          <li>Adjust sowing dates based on local onset of monsoon and irrigation availability.</li>
+          <li>Use certified seed and follow seed treatment recommendations prior to sowing.</li>
+          <li>Combine integrated nutrient management with soil testing for best results.</li>
+          <li>Follow integrated pest management (IPM) principles — monitor, threshold-based sprays, and biological control where possible.</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="text-center text-sm text-slate-500 p-6">© 2025 Oilseed Quadrant Advisory • Data-driven AgriTech Platform</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script>
+    // Enhanced crop calendar and advisory data (sample). These should be replaced with your dataset.
+    const cropProfiles = {
+      soybean: {
+        plantingWindow: {start: '2025-06-10', end: '2025-07-25'},
+        harvestWindow: {start: '2025-10-10', end: '2025-11-20'},
+        rotation: ['Rice (Kharif) → Soybean (Rabi/Kharif depending)','Follow with Wheat or Short-duration pulses'],
+        timeline: [
+          {week: 'Week 0', action: 'Seed treatment + land prep'},
+          {week: '2-3', action: 'Sowing'},
+          {week: '4-6', action: 'Establishment & thinning'},
+          {week: '8-12', action: 'Flowering — monitor moisture'},
+          {week: '14-18', action: 'Pod fill & maturity'}
+        ],
+        nutrients: 'Basal: NPK 20:40:20 kg/ha (example). Top-dress with Urea at flowering if needed based on leaf color and soil test.',
+        pests: 'Monitor for Stem fly, Aphids, Leaf webber. Use pheromone traps and neem-based controls early; target sprays if economic threshold exceeded.'
+      },
+      groundnut: {
+        plantingWindow: {start: '2025-06-15', end: '2025-07-20'},
+        harvestWindow: {start: '2025-10-15', end: '2025-11-30'},
+        rotation: ['Rice → Groundnut','Groundnut → Pearl millet or pulses'],
+        timeline: [
+          {week: 'Week 0', action: 'Seed priming + pegging concern check'},
+          {week: '3-4', action: 'Sowing'},
+          {week: '6-10', action: 'Flowering & pegging'},
+          {week: '12-18', action: 'Pod fill & maturity'}
+        ],
+        nutrients: 'Apply Rhizobium inoculant. Basal: P and K application per soil test; use gypsum at pegging if calcium low.',
+        pests: 'Watch for leaf spot and aphids. Use crop rotation and timely sprays; practice pod-rot management with drainage.'
+      },
+      mustard: {
+        plantingWindow: {start: '2025-10-15', end: '2025-11-30'},
+        harvestWindow: {start: '2026-03-20', end: '2026-04-30'},
+        rotation: ['Rice (Kharif) → Mustard (Rabi)','Mustard → Chickpea or Fallow depending on moisture'],
+        timeline: [
+          {week: 'Week 0', action: 'Seedbed prep & seed treatment'},
+          {week: '1-2', action: 'Sowing'},
+          {week: '6-8', action: 'Vegetative growth'},
+          {week: '10-16', action: 'Flowering & pod setting'},
+          {week: '20', action: 'Harvest'}
+        ],
+        nutrients: 'Apply FYM + basal P and K. Split Nitrogen application: 50% basal, 50% at bolting.',
+        pests: 'Mustard aphid and Alternaria — use resistant varieties and timely fungicides. Implement trap crops if feasible.'
+      },
+      sunflower: {
+        plantingWindow: {start: '2025-10-01', end: '2025-11-10'},
+        harvestWindow: {start: '2026-02-15', end: '2026-03-30'},
+        rotation: ['Short-duration cereals → Sunflower','Sunflower → Legumes'],
+        timeline: [
+          {week: 'Week 0', action: 'Deep tillage if needed & seedbed prep'},
+          {week: '1-2', action: 'Sowing'},
+          {week: '4-8', action: 'Vegetative growth'},
+          {week: '10-14', action: 'Flowering & pollination'},
+          {week: '18-22', action: 'Head maturity & harvest'}
+        ],
+        nutrients: 'Ensure adequate N and K; starter P at sowing. Foliar micronutrients (Boron) during flowering if deficiency noted.',
+        pests: 'Bird damage during maturity — use bird scaring; monitor Helicoverpa and apply IPM measures.'
+      },
+      sesame: {
+        plantingWindow: {start: '2025-06-20', end: '2025-08-15'},
+        harvestWindow: {start: '2025-10-20', end: '2025-11-30'},
+        rotation: ['Rice fallow → Sesame','Sesame → Legumes or cereals'],
+        timeline: [
+          {week: 'Week 0', action: 'Seed treatment & sowing'},
+          {week: '3-6', action: 'Establishment & weeding'},
+          {week: '8-12', action: 'Flowering'},
+          {week: '14-16', action: 'Capsule maturity & harvest'}
+        ],
+        nutrients: 'Light feeder — base P and K. Use micronutrients as per leaf analysis.',
+        pests: 'Stem borer and capsule borer — monitor and use pheromone traps; maintain field hygiene.'
+      }
+    };
+
+    // utility: parse ISO dates
+    function dateFromISO(iso) { return iso ? new Date(iso) : null }
+
+    const form = document.getElementById('recommendForm');
+    const resultSection = document.getElementById('resultSection');
+    const detailsSection = document.getElementById('detailsSection');
+    const calendarInput = document.getElementById('calendar');
+    let fp = null;
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const loc = document.getElementById('location').value.trim();
+      const cropKey = document.getElementById('crop').value;
+      if (!loc || !cropKey) return alert('Please enter both location and crop type.');
+
+      const profile = cropProfiles[cropKey];
+      if (!profile) return alert('Profile not available for this crop.');
+
+      // summary
+      const summary = `Location: <strong>${loc}</strong><br>Crop: <strong>${cropKey.toUpperCase()}</strong><br>Planting window: ${profile.plantingWindow.start} to ${profile.plantingWindow.end}<br>Harvest window: ${profile.harvestWindow.start} to ${profile.harvestWindow.end}`;
+      document.getElementById('resultSummary').innerHTML = summary;
+
+      // rotation
+      document.getElementById('rotationAdvice').innerHTML = '<ul class="list-disc pl-5">' + profile.rotation.map(r => `<li>${r}</li>`).join('') + '</ul>';
+
+      // timeline
+      const timelineEl = document.getElementById('timeline');
+      timelineEl.innerHTML = profile.timeline.map(s => `<div class="timeline-step"><div class="text-sm font-semibold">${s.week}</div><div class="text-xs text-slate-700">${s.action}</div></div>`).join('');
+
+      // nutrition
+      document.getElementById('nutritionPlan').innerHTML = `<div class='text-sm'>${profile.nutrients}</div>`;
+
+      // pests
+      document.getElementById('pestPlan').innerHTML = `<div class='text-sm'>${profile.pests}</div>`;
+
+      // show sections
+      resultSection.classList.remove('hidden');
+      detailsSection.classList.remove('hidden');
+
+      // init calendar with ranges highlighted
+      const plantStart = dateFromISO(profile.plantingWindow.start);
+      const plantEnd = dateFromISO(profile.plantingWindow.end);
+      const harvestStart = dateFromISO(profile.harvestWindow.start);
+      const harvestEnd = dateFromISO(profile.harvestWindow.end);
+
+      // destroy if exists
+      if (fp) fp.destroy();
+
+      fp = flatpickr(calendarInput, {
+        mode: 'range',
+        dateFormat: 'Y-m-d',
+        defaultDate: [profile.plantingWindow.start, profile.plantingWindow.end],
+        onReady: function(selectedDates, dateStr, instance) {
+          // add custom markers via CSS classes (flatpickr doesn't support range colors directly)
+          const wrapper = instance.calendarContainer;
+          // mark planting and harvest ranges using inline styles on days
+          // iterate visible days and add classes if in range
+          setTimeout(() => markRanges(instance, plantStart, plantEnd, harvestStart, harvestEnd), 50);
+        },
+        onMonthChange: function(instance) { setTimeout(() => markRanges(instance, plantStart, plantEnd, harvestStart, harvestEnd), 50); },
+        onYearChange: function(instance) { setTimeout(() => markRanges(instance, plantStart, plantEnd, harvestStart, harvestEnd), 50); },
+      });
+
+      function markRanges(instance, pS, pE, hS, hE) {
+        const days = instance.days.childNodes; // day elements
+        days.forEach(d => {
+          d.style.background = '';
+          d.style.color = '';
+          const dateAttr = d.getAttribute('aria-label');
+          if (!dateAttr) return;
+          const day = new Date(dateAttr);
+          if (day >= pS && day <= pE) { d.style.background = 'rgba(16,185,129,0.15)'; d.style.borderRadius='6px' }
+          if (day >= hS && day <= hE) { d.style.background = 'rgba(6,182,212,0.12)'; d.style.borderRadius='6px' }
+        });
+      }
+
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      form.reset();
+      resultSection.classList.add('hidden');
+      detailsSection.classList.add('hidden');
+      if (fp) { fp.destroy(); fp = null; calendarInput.value = ''; }
+    });
+
+  </script>
 </body>
 </html>
